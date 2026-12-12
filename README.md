@@ -1,40 +1,49 @@
-# Directorio CENAMAD
+# Directorio y Quehacer CENAMAD
 
-Aplicación móvil Android que funciona como directorio de investigadores del
-Centro Nacional de Excelencia para la Industria de la Madera (CENAMAD).
-Permite buscar investigadores, filtrarlos por línea de investigación y ver
-en qué proyectos participa cada uno.
+Aplicación móvil Android desarrollada para el Centro Nacional de Excelencia para la
+Industria de la Madera (CENAMAD). Además del directorio de investigadores, permite
+explorar el quehacer científico y tecnológico del centro y utilizar herramientas
+móviles de apoyo en terreno sin conexión.
 
 Proyecto de la asignatura DSY1105 – Desarrollo de Aplicaciones Móviles, Duoc UC.
-Los datos de investigadores y proyectos son ficticios.
+Los datos de investigadores, proyectos, publicaciones y transferencias son ficticios.
 
 ## Integrantes
 - Diego Silva
 - Cristian Retamales
 - Joaquín Rodriguez
+
 ## Funcionalidades
-- Inicio de sesión con validación de campos y contraseña guardada como hash (SHA-256)
+- Inicio de sesión con persistencia local, validación de campos y contraseña guardada como hash (SHA-256)
 - Registro de usuarios con validación de cada campo y modal de confirmación
-- Listado de investigadores con buscador por nombre y filtro por línea de investigación
-- Modal con el detalle de cada investigador y sus proyectos
-- Perfil de usuario con foto tomada desde la cámara
-- Barra de navegación inferior
+- **Inicio (Investigadores):** listado con buscador por nombre, filtro por línea de investigación, modal con sus proyectos y contacto directo por correo
+- **Quehacer CENAMAD:**
+  - **Indicadores y visualización de resultados:** resumen de proyectos, publicaciones y barras de resultados por línea de investigación
+  - **Proyectos I+D:** buscador, filtro por línea, porcentaje de avance y código ANID
+  - **Publicaciones científicas:** artículos WoS / Scopus con autores, revista, resumen y DOI
+  - **Transferencia tecnológica:** patentes, licencias y pilotos con nivel de madurez **TRL (1 a 9)** y aliado industrial
+- **Terreno (Diferenciadores móviles):**
+  - **Bitácora offline con cámara:** registro local en Room de observaciones y fotos en obra o bosque sin depender de internet
+  - **Calculadora móvil de carbono ($\text{CO}_2$):** estima el carbono almacenado en madera vs. hormigón según los $\text{m}^2$ y permite compartir el cálculo
+- **Mi Perfil:** foto tomada desde la cámara, datos del usuario conectado y cierre de sesión con confirmación
 
 ## Tecnologías
 - Kotlin + Jetpack Compose
 - Arquitectura MVVM
-- Room (persistencia local)
+- Retrofit + Xano (con respaldo local en Room sin conexión)
+- Room + KSP
 - Navigation Compose
-- KSP
+- JUnit + Coroutines Test (pruebas unitarias)
 
 ## Estructura del proyecto
 | Carpeta | Contenido |
 |---|---|
-| `model` | Tablas de Room, DAO, base de datos y estados de las pantallas |
-| `repository` | Acceso a los datos y validaciones de formularios |
+| `model` | Tablas de Room, DAO, base de datos, datos iniciales y estados de las pantallas |
+| `network` | Cliente Retrofit y servicio de la API en Xano |
+| `repository` | Acceso a los datos (Xano + Room), sesión y validaciones de formularios |
 | `viewmodel` | Lógica y estado de cada pantalla |
-| `ui` | Pantallas en Compose y navegación |
-| `ui/theme` | Colores y tipografía |
+| `ui` | Pantallas en Compose y barra de navegación inferior |
+| `ui/theme` | Colores institucionales y tipografía |
 
 ## Cómo ejecutar
 1. Clonar el repositorio y abrirlo en Android Studio.

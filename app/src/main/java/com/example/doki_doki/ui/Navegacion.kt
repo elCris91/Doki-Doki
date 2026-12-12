@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -11,17 +12,24 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.doki_doki.repository.CenamadRepository
 import com.example.doki_doki.repository.InvestigadorRepository
+import com.example.doki_doki.repository.SesionRepository
 import com.example.doki_doki.repository.UsuarioRepository
+import com.example.doki_doki.viewmodel.InvestigacionViewModel
 import com.example.doki_doki.viewmodel.ListadoViewModel
 import com.example.doki_doki.viewmodel.LoginViewModel
 import com.example.doki_doki.viewmodel.RegistroViewModel
+import com.example.doki_doki.viewmodel.SesionViewModel
+import com.example.doki_doki.viewmodel.TerrenoViewModel
 
 // nombres de las rutas, así no hay que escribirlos a mano en cada lado
 object Rutas {
     const val LOGIN = "login"
     const val REGISTRO = "registro"
     const val INICIO = "inicio"
+    const val QUEHACER = "quehacer"
+    const val TERRENO = "terreno"
     const val PERFIL = "perfil"
 }
 
@@ -29,14 +37,25 @@ object Rutas {
 @Composable
 fun Navegacion(
     usuarioRepository: UsuarioRepository,
-    investigadorRepository: InvestigadorRepository
+    investigadorRepository: InvestigadorRepository,
+    cenamadRepository: CenamadRepository,
+    sesionRepository: SesionRepository
 ) {
     val navController = rememberNavController()
 
-    // Se mantiene el LoginViewModel a nivel de navegación para conservar la sesión activa en Perfil
-    val loginViewModel: LoginViewModel =
-        viewModel(factory = LoginViewModel.fabrica(usuarioRepository))
-    val estadoLogin by loginViewModel.estado.collectAsState()
+    // la sesión vive en un viewmodel: se guarda al cerrar la app y se mantiene al girar la pantalla
+    val sesionViewModel: SesionViewModel =
+        viewModel(factory = SesionViewModel.fabrica(usuarioRepository, sesionRepository))
+    val sesion by sesionViewModel.estado.collectAsState()
+
+    // si al abrir la app había una sesión guardada, se salta el login y se va al inicio
+    LaunchedEffect(sesion.revisada) {
+        if (sesion.usuario != null && navController.currentDestination?.route == Rutas.LOGIN) {
+            navController.navigate(Rutas.INICIO) {
+                popUpTo(Rutas.LOGIN) { inclusive = true }
+            }
+        }
+    }
 
     // Scaffold con la barra inferior agregada
     Scaffold(
@@ -51,9 +70,12 @@ fun Navegacion(
             modifier = Modifier.padding(espacioInterno)
         ) {
             composable(Rutas.LOGIN) {
+                val loginViewModel: LoginViewModel =
+                    viewModel(factory = LoginViewModel.fabrica(usuarioRepository))
                 LoginScreen(
                     viewModel = loginViewModel,
-                    alIngresar = {
+                    alIngresar = { usuario ->
+                        sesionViewModel.iniciarSesion(usuario)
                         // saca el login del historial, así con "atrás" no se vuelve al login
                         navController.navigate(Rutas.INICIO) {
                             popUpTo(Rutas.LOGIN) { inclusive = true }
@@ -74,16 +96,40 @@ fun Navegacion(
                 )
             }
 
-            // la pantalla de inicio es el listado de investigadores
+            // la pantalla de inicio sigue siendo el directorio de investigadores
             composable(Rutas.INICIO) {
                 val listadoViewModel: ListadoViewModel =
                     viewModel(factory = ListadoViewModel.fabrica(investigadorRepository))
                 ListadoScreen(viewModel = listadoViewModel)
             }
 
+            // quehacer de CENAMAD: indicadores, proyectos, publicaciones y transferencia
+            composable(Rutas.QUEHACER) {
+                val investigacionViewModel: InvestigacionViewModel =
+                    viewModel(factory = InvestigacionViewModel.fabrica(cenamadRepository))
+                InvestigacionScreen(viewModel = investigacionViewModel)
+            }
+
+            // diferenciadores móviles: bitácora offline con cámara y calculadora de carbono
+            composable(Rutas.TERRENO) {
+                val terrenoViewModel: TerrenoViewModel =
+                    viewModel(factory = TerrenoViewModel.fabrica(cenamadRepository))
+                TerrenoScreen(
+                    viewModel = terrenoViewModel,
+                    correoUsuario = sesion.usuario?.correo ?: "demo@cenamad.cl"
+                )
+            }
+
             composable(Rutas.PERFIL) {
-                // Vista de perfil con la cámara y los datos reales del usuario logueado
-                PerfilUsuarioScreen(usuario = estadoLogin.usuarioIngresado)
+                PerfilUsuarioScreen(
+                    usuario = sesion.usuario,
+                    alCerrarSesion = {
+                        sesionViewModel.cerrarSesion()
+                        navController.navigate(Rutas.LOGIN) {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                        }
+                    }
+                )
             }
         }
     }

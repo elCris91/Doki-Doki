@@ -1,8 +1,10 @@
 package com.example.doki_doki.ui
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -16,6 +18,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 
 sealed class ItemNavegacion(val ruta: String, val icono: ImageVector, val titulo: String) {
     object Inicio : ItemNavegacion(Rutas.INICIO, Icons.Default.Home, "Inicio")
+    object Quehacer : ItemNavegacion(Rutas.QUEHACER, Icons.Default.Science, "Quehacer")
+    object Terreno : ItemNavegacion(Rutas.TERRENO, Icons.Default.Forest, "Terreno")
     object Perfil : ItemNavegacion(Rutas.PERFIL, Icons.Default.Person, "Mi Perfil")
 }
 
@@ -23,6 +27,8 @@ sealed class ItemNavegacion(val ruta: String, val icono: ImageVector, val titulo
 fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
         ItemNavegacion.Inicio,
+        ItemNavegacion.Quehacer,
+        ItemNavegacion.Terreno,
         ItemNavegacion.Perfil
     )
 
@@ -30,7 +36,7 @@ fun BottomNavigationBar(navController: NavController) {
     val rutaActual = navBackStackEntry.value?.destination?.route
 
     // en el login no se muestra la barra
-    if (rutaActual != Rutas.LOGIN && rutaActual != Rutas.REGISTRO) {
+    if (rutaActual != null && rutaActual != Rutas.LOGIN && rutaActual != Rutas.REGISTRO) {
         NavigationBar(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
@@ -54,6 +60,7 @@ fun BottomNavigationBar(navController: NavController) {
                     },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.onPrimary,
                         indicatorColor = MaterialTheme.colorScheme.surface,
                         unselectedIconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                         unselectedTextColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)

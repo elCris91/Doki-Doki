@@ -37,4 +37,31 @@ object ValidadorFormulario {
 
     fun validarTerminos(acepta: Boolean): String? =
         if (!acepta) "Debes aceptar los términos y condiciones" else null
+
+    // validaciones para la bitácora de terreno
+    fun validarTituloTerreno(titulo: String): String? = when {
+        titulo.isBlank() -> "Ingresa un título para el registro"
+        titulo.trim().length < 4 -> "El título debe tener al menos 4 caracteres"
+        else -> null
+    }
+
+    fun validarUbicacionTerreno(ubicacion: String): String? =
+        if (ubicacion.isBlank()) "Ingresa el sector o captura el GPS" else null
+
+    fun validarObservacionTerreno(observacion: String): String? = when {
+        observacion.isBlank() -> "Describe el hallazgo o medición en terreno"
+        observacion.trim().length < 10 -> "Agrega un poco más de detalle (mínimo 10 caracteres)"
+        else -> null
+    }
+
+    // validación de superficie para la calculadora de carbono en madera
+    fun validarMetrosCuadrados(texto: String): String? {
+        val valor = texto.replace(",", ".").toDoubleOrNull()
+        return when {
+            texto.isBlank() -> "Ingresa los m² a simular"
+            valor == null || valor <= 0.0 -> "Ingresa una superficie mayor a 0"
+            valor > 50000.0 -> "Ingresa un valor menor o igual a 50.000 m²"
+            else -> null
+        }
+    }
 }

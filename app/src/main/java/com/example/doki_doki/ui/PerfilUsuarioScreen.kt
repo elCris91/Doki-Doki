@@ -17,18 +17,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,12 +53,19 @@ import com.example.doki_doki.model.Usuario
 import java.io.File
 
 @Composable
-fun PerfilUsuarioScreen(usuario: Usuario? = null) {
+fun PerfilUsuarioScreen(
+    usuario: Usuario? = null,
+    alCerrarSesion: () -> Unit = {}
+) {
     val context = LocalContext.current
     var imageUri by remember { mutableStateOf<Uri?>(null) }
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
 
+    // controla si se muestra el modal para confirmar el cierre de sesión
+    var confirmarCierre by remember { mutableStateOf(false) }
+
     // Lanzador de la cámara para tomar la foto en alta resolución
+    @Suppress("DEPRECATION")
     val takePictureLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture()
     ) { success ->
@@ -81,6 +95,7 @@ fun PerfilUsuarioScreen(usuario: Usuario? = null) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -195,5 +210,33 @@ fun PerfilUsuarioScreen(usuario: Usuario? = null) {
                 Text(text = "CENAMAD - Duoc UC")
             }
         }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // botón para cerrar sesión, primero pide confirmación con un modal
+        OutlinedButton(onClick = { confirmarCierre = true }) {
+            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = "Cerrar sesión")
+        }
+    }
+
+    if (confirmarCierre) {
+        AlertDialog(
+            onDismissRequest = { confirmarCierre = false },
+            title = { Text("Cerrar sesión") },
+            text = { Text("¿Seguro que quieres cerrar sesión?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmarCierre = false
+                        alCerrarSesion()
+                    }
+                ) { Text("Cerrar sesión") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmarCierre = false }) { Text("Cancelar") }
+            }
+        )
     }
 }
