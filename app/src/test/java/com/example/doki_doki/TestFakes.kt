@@ -1,8 +1,12 @@
 package com.example.doki_doki
 
+import com.example.doki_doki.model.CenamadDao
 import com.example.doki_doki.model.Investigador
 import com.example.doki_doki.model.InvestigadorDao
 import com.example.doki_doki.model.Proyecto
+import com.example.doki_doki.model.Publicacion
+import com.example.doki_doki.model.RegistroTerreno
+import com.example.doki_doki.model.TransferenciaTecnologica
 import com.example.doki_doki.model.Usuario
 import com.example.doki_doki.model.UsuarioDao
 import com.example.doki_doki.network.XanoApiService
@@ -95,4 +99,24 @@ class FakeInvestigadorDao(
 
     override suspend fun obtenerProyectosDeInvestigador(investigadorId: Int): List<Proyecto> =
         proyectosPorInvestigador[investigadorId] ?: emptyList()
+}
+
+class FakeCenamadDao(
+    private val proyectosLocales: List<Proyecto> = emptyList(),
+    private val publicacionesLocales: List<Publicacion> = emptyList(),
+    private val transferenciasLocales: List<TransferenciaTecnologica> = emptyList(),
+    val registrosTerrenoLocales: MutableList<RegistroTerreno> = mutableListOf()
+) : CenamadDao {
+
+    override suspend fun obtenerProyectos(): List<Proyecto> = proyectosLocales
+
+    override suspend fun obtenerPublicaciones(): List<Publicacion> = publicacionesLocales
+
+    override suspend fun obtenerTransferencias(): List<TransferenciaTecnologica> = transferenciasLocales
+
+    override suspend fun obtenerRegistrosTerreno(): List<RegistroTerreno> = registrosTerrenoLocales
+
+    override suspend fun insertarRegistroTerreno(registro: RegistroTerreno) {
+        registrosTerrenoLocales.add(0, registro.copy(id = registrosTerrenoLocales.size + 1))
+    }
 }

@@ -1,5 +1,7 @@
 package com.example.doki_doki.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.doki_doki.model.Investigador
@@ -46,6 +49,7 @@ import com.example.doki_doki.viewmodel.ListadoViewModel
 @Composable
 fun ListadoScreen(viewModel: ListadoViewModel) {
     val estado by viewModel.estado.collectAsState()
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -153,6 +157,14 @@ fun ListadoScreen(viewModel: ListadoViewModel) {
                         Text("• ${proyecto.titulo} (${proyecto.anio})")
                     }
                 }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${investigador.correo}"))
+                        context.startActivity(intent)
+                    }
+                ) { Text("Enviar correo") }
             },
             confirmButton = {
                 TextButton(onClick = viewModel::cerrarDetalle) { Text("Cerrar") }
