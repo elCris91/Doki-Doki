@@ -20,7 +20,8 @@ class CenamadRepository(
         return try {
             val remotos = apiService.getProyectos().map { proyecto ->
                 val avanceSeguro = when {
-                    proyecto.estado.equals("Finalizado", ignoreCase = true) -> 100
+                    proyecto.estado.equals("Finalizado", ignoreCase = true) ||
+                        proyecto.estado.equals("Terminado", ignoreCase = true) -> 100
                     proyecto.avance in 1..100 -> proyecto.avance
                     else -> 65
                 }

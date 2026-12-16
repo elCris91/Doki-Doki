@@ -147,7 +147,7 @@ fun InvestigacionScreen(viewModel: InvestigacionViewModel) {
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     LinearProgressIndicator(
-                                        progress = { proyecto.avance / 100f },
+                                        progress = { (proyecto.avance / 100f).coerceIn(0f, 1f) },
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     Text(
@@ -228,7 +228,7 @@ fun InvestigacionScreen(viewModel: InvestigacionViewModel) {
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                     LinearProgressIndicator(
-                                        progress = { tr.nivelTrl / 9f },
+                                        progress = { (tr.nivelTrl / 9f).coerceIn(0f, 1f) },
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                 }
@@ -374,7 +374,7 @@ private fun VistaIndicadores(estado: InvestigacionEstado) {
                 )
                 Text("Avance promedio de proyectos del centro: $avancePromedio%")
                 LinearProgressIndicator(
-                    progress = { avancePromedio / 100f },
+                    progress = { (avancePromedio / 100f).coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -417,7 +417,7 @@ private fun VistaIndicadores(estado: InvestigacionEstado) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         LinearProgressIndicator(
-                            progress = { sumaLinea.toFloat() / totalResultados.toFloat() },
+                            progress = { (sumaLinea.toFloat() / totalResultados.toFloat()).coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

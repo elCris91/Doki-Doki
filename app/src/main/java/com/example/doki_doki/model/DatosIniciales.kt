@@ -11,9 +11,10 @@ object DatosIniciales : RoomDatabase.Callback() {
         cargarDatosSemilla(db)
     }
 
-    // si se recrean las tablas por cambio de versión en desarrollo, vuelve a poblar los datos
-    override fun onDestructiveMigration(db: SupportSQLiteDatabase) {
-        super.onDestructiveMigration(db)
+    // al abrir la base de datos (también después de recrear tablas por cambio de versión)
+    // asegura que los datos iniciales estén cargados cuando las tablas ya existen
+    override fun onOpen(db: SupportSQLiteDatabase) {
+        super.onOpen(db)
         cargarDatosSemilla(db)
     }
 
